@@ -236,12 +236,16 @@ https://chorus7.github.io/blog/
 |---|---|
 | 函数应用 | `pill-danmaku`，`https://pill-danmaku.azurewebsites.net` |
 | 接口 | `GET /api/danmaku` 列表、`POST /api/danmaku` 发一条 |
-| 管理接口 | `GET /api/admin/danmaku` 全量、`DELETE /api/admin/danmaku/{id}` 删一条 |
+| 管理接口 | `GET /api/manage/danmaku` 全量、`DELETE /api/manage/danmaku/{id}` 删一条 |
 | 存储账户 | `pan0020`，表 `danmaku` |
 | 前端配置 | `hugo.toml` 的 `params.danmakuApi`，**留空则整块不渲染** |
 
 **限制**：同 IP 20 秒一条；内容含链接、超 80 字、空内容都会被拒。
 CORS 只放行 `https://chorus7.github.io` 和本地 `8123` 端口。
+
+> 管理接口的路径是 `manage` 不是 `admin`：Azure Functions 的 host 把 `admin`
+> 当内置管理段保留，route 以 `admin` 开头会被**静默丢弃**（不报错、函数列表里也没有），
+> 线上表现是一个空 body 的 404。函数名同理，不能以 `admin` 开头。
 
 **部署**：推 `danmaku-api/` 的改动 → workflow「部署弹幕后端」自动打包上传。
 详细踩坑记录见 `danmaku-api/README.md`。

@@ -1,6 +1,10 @@
 // 管理接口（只有站主自己用）
-//   GET    /api/admin/danmaku        → 列出全部留言（含 IP 哈希）
-//   DELETE /api/admin/danmaku/{id}   → 删掉一条
+//   GET    /api/manage/danmaku        → 列出全部留言（含 IP 哈希）
+//   DELETE /api/manage/danmaku/{id}   → 删掉一条
+//
+// 路径叫 manage 不叫 admin：Azure Functions 的 host 把 admin 当内置管理段保留，
+// route 以 admin 开头会被静默丢掉——不报错、也不出现在函数列表里，线上表现是
+// 一个空 body 的 404（踩过）。函数名同样不能以 admin 开头。
 //
 // 鉴权：请求头 Authorization: Bearer <ADMIN_TOKEN>，令牌存在函数应用的环境变量里，
 // 不进仓库、不进前端包。没配 ADMIN_TOKEN 时整个接口直接 503，不会裸奔。
@@ -33,10 +37,10 @@ function authorized(req) {
   return safeEqual(token, expected) ? 'ok' : 'bad';
 }
 
-app.http('admin-danmaku', {
+app.http('manage-danmaku', {
   methods: ['GET', 'DELETE', 'OPTIONS'],
   authLevel: 'anonymous',
-  route: 'admin/danmaku/{id?}',
+  route: 'manage/danmaku/{id?}',
   handler: async (req, context) => {
     const origin = req.headers.get('origin') || '';
     const headers = jsonHeaders(origin);
@@ -76,7 +80,7 @@ app.http('admin-danmaku', {
       }
       return { status: 200, headers, jsonBody: { ok: true, id } };
     } catch (e) {
-      context.error('admin-danmaku error', e);
+      context.error('manage-danmaku error', e);
       return { status: 500, headers, jsonBody: { ok: false, message: '服务器出错，看函数日志' } };
     }
   },

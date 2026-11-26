@@ -112,7 +112,7 @@
 管理接口可以顺手验一下（令牌换成你自己配的）：
 
 ```bash
-curl -s -H "Authorization: Bearer <ADMIN_TOKEN>" <接口地址>/admin/danmaku
+curl -s -H "Authorization: Bearer <ADMIN_TOKEN>" <接口地址>/manage/danmaku
 ```
 
 返回 `{"ok":true,"items":[...]}` 就是通的；返回 503 是环境变量没配，401 是令牌不对。
@@ -125,13 +125,18 @@ curl -s -H "Authorization: Bearer <ADMIN_TOKEN>" <接口地址>/admin/danmaku
 |---|---|---|
 | GET | `/api/danmaku` | 取最新 60 条 |
 | POST | `/api/danmaku` | 发一条，body `{"text":"...","color":"green"}` |
-| GET | `/api/admin/danmaku` | 取全部（上限 500），**需 `Authorization: Bearer <ADMIN_TOKEN>`** |
-| DELETE | `/api/admin/danmaku/{id}` | 删一条，同上鉴权 |
+| GET | `/api/manage/danmaku` | 取全部（上限 500），**需 `Authorization: Bearer <ADMIN_TOKEN>`** |
+| DELETE | `/api/manage/danmaku/{id}` | 删一条，同上鉴权 |
 
 管理接口的 `id` 就是留言的 `id`（表里的 RowKey，形如 `9999999999999-1a2b3c4d`），
 后端会先校验这个形状再删，不会把任意字符串拼进请求。
 管理接口不走缓存（`Cache-Control: no-store`），公开列表带 30 秒缓存。
 `ADMIN_TOKEN` 没配时管理接口返回 503，令牌错返回 401（不带任何提示细节）。
+
+> **路径为什么是 `manage` 而不是 `admin`**：Azure Functions 的 host 把 `admin`
+> 保留给内置管理端点，route 或函数名以 `admin` 开头会被静默丢弃——部署日志全绿、
+> 函数列表里也看不到它，线上只表现为一个空 body 的 404。想叫 `admin` 得靠
+> `proxies.json` 转发，为这点小事不值得。
 
 **限频**（按 IP 哈希，不存明文 IP）：
 

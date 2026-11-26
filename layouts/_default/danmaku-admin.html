@@ -291,7 +291,7 @@
     var token = getToken();
     if (!token) return showAuth();
     say("载入中…");
-    fetch(API + "/admin/danmaku", {
+    fetch(API + "/manage/danmaku", {
       headers: { Authorization: "Bearer " + token, Accept: "application/json" }
     })
       .then(function (r) {
@@ -325,7 +325,7 @@
     busy = true;
     var token = getToken();
     say("删除中…");
-    fetch(API + "/admin/danmaku/" + encodeURIComponent(id), {
+    fetch(API + "/manage/danmaku/" + encodeURIComponent(id), {
       method: "DELETE",
       headers: { Authorization: "Bearer " + token, Accept: "application/json" }
     })
