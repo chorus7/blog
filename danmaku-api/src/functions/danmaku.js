@@ -3,24 +3,7 @@
 
 import { app } from '@azure/functions';
 import { validate, checkRate, addMessage, listMessages, hashIp, ensureTable } from '../store.js';
-
-// 站点白名单：只有自家页面能跨域调这个接口
-const ALLOWED = [
-  'https://chorus7.github.io',
-  'http://127.0.0.1:8123',
-  'http://localhost:8123',
-];
-
-function corsHeaders(origin) {
-  const allow = ALLOWED.includes(origin) ? origin : ALLOWED[0];
-  return {
-    'Access-Control-Allow-Origin': allow,
-    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
-    'Access-Control-Max-Age': '86400',
-    Vary: 'Origin',
-  };
-}
+import { corsHeaders } from '../cors.js';
 
 function clientIp(req) {
   // Azure 前置代理会把真实 IP 放进这两个头。

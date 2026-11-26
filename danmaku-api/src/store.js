@@ -155,4 +155,51 @@ export async function listMessages(limit = 60) {
   }));
 }
 
+// ---- 管理接口用 ----
+// 比公开列表多两样：可翻更多条，且带上 IP 哈希（同一串哈希 = 同一个人，
+// 用来认出刷屏源；哈希本身不含明文 IP，仍然不落个人身份信息）。
+
+export async function listAllMessages(limit = 500) {
+  const c = getClient();
+  const out = [];
+  try {
+    for await (const e of c.listEntities({
+      queryOptions: { filter: `PartitionKey eq '${PARTITION}'` },
+    })) {
+      out.push(e);
+      if (out.length >= limit) break;
+    }
+  } catch (e) {
+    if (e?.statusCode === 404) return [];
+    throw e;
+  }
+  return out.map((e) => ({
+    id: e.rowKey,
+    text: e.text,
+    color: e.color || '',
+    name: e.name || '',
+    ip: e.ip || '',
+    ts: Number(e.ts) || 0,
+  }));
+}
+
+// RowKey 由服务端生成，格式是「倒序时间戳-8位随机」。
+// 先校验形状再删，避免把任意字符串当 RowKey 拼进请求。
+const ROWKEY_RE = /^\d{13}-[0-9a-f]{8}$/;
+
+export function isValidRowKey(rowKey) {
+  return ROWKEY_RE.test(String(rowKey ?? ''));
+}
+
+export async function deleteMessage(rowKey) {
+  if (!isValidRowKey(rowKey)) return false;
+  try {
+    await getClient().deleteEntity(PARTITION, rowKey);
+    return true;
+  } catch (e) {
+    if (e?.statusCode === 404) return false; // 已经被删掉了
+    throw e;
+  }
+}
+
 export { hashIp };
