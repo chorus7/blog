@@ -8,9 +8,17 @@
 	{{- with .Description }}
 	<meta name="description" content="{{ . }}">
 	{{- end }}
-	<meta name="color-scheme" content="light dark">
-	<meta name="theme-color" content="#efe0e0" media="(prefers-color-scheme: light)">
-	<meta name="theme-color" content="#1b1618" media="(prefers-color-scheme: dark)">
+	{{- /* 允许系统按用户的字体大小设置缩放。没有它，iOS 动态字体和
+	       浏览器「字号」设置都会被忽略，rem 只跟着写死的 16px 走。 */}}
+	<meta name="text-scale" content="scale">
+	{{- /* 下面两条 meta 只是把 data-theme 的结果镜像给浏览器：color-scheme 决定
+	       滚动条、表单控件等原生 UI 的配色，theme-color 决定地址栏。
+	       初值浅色，与 <html data-theme="light"> 和 CSS 里的浅色令牌一致：
+	       没有 JS 时这个属性不会被改，页面就是浅色，不会出现「CSS 说浅、meta 说深」。
+	       注意不能带 media="(prefers-color-scheme: …)"：那样「系统深色 + 手动选浅色」
+	       时媒体查询仍匹配深色那条，地址栏会一直是深色，与页面相反。 */}}
+	<meta name="color-scheme" content="light">
+	<meta name="theme-color" content="#efe0e0">
 	<script>
 	// 首屏前定主题，避免闪白
 	(function () {
@@ -22,6 +30,9 @@
 			theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 		}
 		root.dataset.theme = theme;
+		document.querySelector('meta[name="color-scheme"]').content = theme;
+		document.querySelector('meta[name="theme-color"]').content =
+			theme === "dark" ? "#1b1618" : "#efe0e0";
 	})();
 	</script>
 	<link rel="icon" href="{{ "img/favicon.png" | relURL }}" type="image/png" sizes="64x64" />

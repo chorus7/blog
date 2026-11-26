@@ -24,6 +24,11 @@
       if (swap) swap.dataset.state = dark ? "b" : "a";
       toggle.setAttribute("aria-pressed", dark ? "true" : "false");
       toggle.setAttribute("aria-label", dark ? "切换到浅色" : "切换到深色");
+      // 两条 meta 都只是把 data-theme 的结果镜像给浏览器：
+      // color-scheme 管原生 UI（滚动条、表单控件），theme-color 管地址栏。
+      // 只改 data-theme 不改它们，系统深色下手动切浅色会出现「页面浅、地址栏深」。
+      var scheme = document.querySelector('meta[name="color-scheme"]');
+      if (scheme) scheme.setAttribute("content", dark ? "dark" : "light");
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content", dark ? "#1b1618" : "#efe0e0");
     }
@@ -35,15 +40,29 @@
       sync();
     });
 
-    // 用户没手动选过时，跟随系统
-    try {
-      if (!localStorage.getItem("theme") && window.matchMedia) {
-        window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
-          root.dataset.theme = e.matches ? "dark" : "light";
-          sync();
-        });
+    // 用户没手动选过时跟随系统；手动选过就不再跟随。
+    // 每次都重新读 localStorage —— 启动时读一次的话，用户此后手动选了，
+    // 系统一变还是会把人刚选的主题冲掉。
+    if (window.matchMedia) {
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function (e) {
+        var stored = null;
+        try { stored = localStorage.getItem("theme"); } catch (err) {}
+        if (stored === "light" || stored === "dark") return;
+        root.dataset.theme = e.matches ? "dark" : "light";
+        sync();
+      });
+    }
+
+    // 另一个标签页切了主题，这里跟着变，不然两个窗口会显示不同主题
+    window.addEventListener("storage", function (e) {
+      if (e.key !== "theme") return;
+      var next = e.newValue;
+      if (next !== "light" && next !== "dark") {
+        next = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       }
-    } catch (e) {}
+      root.dataset.theme = next;
+      sync();
+    });
 
     sync();
   }

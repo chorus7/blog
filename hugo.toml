@@ -4,8 +4,11 @@ baseURL = "https://chorus7.github.io/blog/"
 title = "Pill"
 
 # 一天可发多篇，slug 精确到分钟
-paginate = 10
-paginatePath = "page"
+# 分页：Hugo 0.128 起 paginate / paginatePath 两个顶层键已废弃且被静默忽略，
+# 必须写在这个表里。值与原意一致（每页 10 条，路径 /page/N/）。
+[pagination]
+  pagerSize = 10
+  path = "page"
 
 [params]
   author = "Pill"
@@ -16,6 +19,8 @@ paginatePath = "page"
   startDate = "2026-11-05"
   # 抖音主页，填完整链接；留空则页脚不显示抖音入口
   douyin = "https://www.douyin.com/user/MS4wLjABAAAAmTEMeML1Ez8WpGaeHEaCzGn0fpm6dRigVD1iM8j1Z1Y"
+  # 联系邮箱，页脚 mailto 入口用；留空则不显示
+  email = "718638886@qq.com"
 
   # ===== 弹幕留言 =====
   # Azure Functions 的接口根地址，末尾不带斜杠。

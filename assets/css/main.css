@@ -5,7 +5,10 @@
    深色为新增，同角色一一对应。
    ========================================================= */
 :root {
-  color-scheme: light;
+  /* 根默认必须是 light dark：没有 JS、没有 data-theme 时页面照样能跟随系统。
+     下面 [data-theme] 的两条只是把用户显式选择镜像成同样的值，
+     与 <meta name="color-scheme"> 保持一致，避免「CSS 说浅、meta 说深」。 */
+  color-scheme: light dark;
 
   --paper: #efe0e0;
   --paper-deep: #e7d5d5;
@@ -77,6 +80,10 @@
   --tt-move-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 :root[data-theme="dark"] {
   color-scheme: dark;
 
@@ -116,7 +123,9 @@
 }
 
 html {
-  font-size: 16px;
+  /* 不写 font-size：根字号必须继承浏览器/系统的默认值，
+     否则用户在系统里调大字号、iOS 开动态字体都不会生效。
+     body 上的 1.0625rem 是相对值，跟着根字号一起放大。 */
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
   scroll-padding-top: 1.5rem;
@@ -1067,11 +1076,20 @@ article .title h1 {
 .t-acc-panel {
   display: grid;
   grid-template-rows: 0fr;
-  transition: grid-template-rows var(--acc-collapse) var(--acc-ease);
+  /* 压扁后的链接仍在 Tab 顺序里，键盘会走进看不见的目录项。
+     visibility 不进 Tab 顺序，而且它虽然算离散属性，过渡期间只要有一端是
+     visible 就整体保持 visible —— 收起动画放完才真正隐藏，不用额外开关。 */
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--acc-collapse) var(--acc-ease),
+    visibility var(--acc-collapse) var(--acc-ease);
 }
 .t-acc[data-open="true"] .t-acc-panel {
   grid-template-rows: 1fr;
-  transition: grid-template-rows var(--acc-expand) var(--acc-ease);
+  visibility: visible;
+  transition:
+    grid-template-rows var(--acc-expand) var(--acc-ease),
+    visibility 0s;
 }
 .t-acc-panel-inner {
   overflow: hidden;
@@ -1393,7 +1411,7 @@ footer {
   color: var(--ink-muted);
   margin: 0 0.15rem;
 }
-.footer-douyin {
+.footer-link {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
@@ -1405,14 +1423,17 @@ footer {
   line-height: 1.5;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
-.footer-douyin svg {
+.footer-link svg {
   width: 1.05em;
   height: 1.05em;
   flex: none;
-  /* 图标实心填充，与 lucide 的描边风格区分：这是品牌标志，不是线性图标 */
+}
+/* 抖音是品牌标志，实心填充；lucide 那套是描边图标，
+   统一 fill 会把邮箱图标糊成一块实心方块，所以只对非 lucide 的填。 */
+.footer-link svg:not(.lucide) {
   fill: currentColor;
 }
-.footer-douyin:hover {
+.footer-link:hover {
   color: var(--accent-on-paper);
   background: color-mix(in srgb, var(--accent-on-paper) 12%, transparent);
   border-color: var(--accent-on-paper);
@@ -1524,8 +1545,12 @@ footer {
   :root {
     --gutter: var(--gutter-sm);
   }
-  html {
-    font-size: 15.5px;
+  /* 窄屏正文原来靠 html{font-size:15.5px} 缩到约 16.5px（15.5×1.0625）。
+     根字号不能钉死——钉了系统字号放大、iOS 动态字体全失效。
+     改成只收 body 自己的相对字号：1.029rem × 16px ≈ 16.5px，正文视觉不变。
+     代价是窄屏下其它 rem 尺寸（标题等）比原来大约 3%，可接受。 */
+  body {
+    font-size: 1.029rem;
   }
   header {
     gap: 0.5rem;
