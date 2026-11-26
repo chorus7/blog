@@ -40,11 +40,16 @@
    |---|---|
    | `AzureWebJobsStorage` | 第一步复制的连接字符串 |
    | `IP_SALT` | 随便一串长随机字符，用来给 IP 加盐哈希 |
+   | `ADMIN_TOKEN` | 管理接口的令牌，随便一串长随机字符（**必填**，不填管理接口返回 503） |
    | `WEBSITE_NODE_DEFAULT_VERSION` | `~20` |
 
 4. 左侧 **CORS** → 添加两条来源：
    - `https://chorus7.github.io`
    - `http://127.0.0.1:8123`（本地预览用）
+
+   门户里这份是**兜底**：函数自己在响应里也写 CORS 头，白名单在 `src/cors.js`，
+   公开接口和管理接口共用。加新域名时两处都要加，只改门户不改代码，
+   预检过了但响应头里没有新域名，浏览器照样拦。
 
 > 部署时踩过的坑，重建时照着避：
 >
@@ -104,6 +109,14 @@
 
 返回这个就说明后端通了。
 
+管理接口可以顺手验一下（令牌换成你自己配的）：
+
+```bash
+curl -s -H "Authorization: Bearer <ADMIN_TOKEN>" <接口地址>/admin/danmaku
+```
+
+返回 `{"ok":true,"items":[...]}` 就是通的；返回 503 是环境变量没配，401 是令牌不对。
+
 ---
 
 ## 接口说明
@@ -112,6 +125,13 @@
 |---|---|---|
 | GET | `/api/danmaku` | 取最新 60 条 |
 | POST | `/api/danmaku` | 发一条，body `{"text":"...","color":"green"}` |
+| GET | `/api/admin/danmaku` | 取全部（上限 500），**需 `Authorization: Bearer <ADMIN_TOKEN>`** |
+| DELETE | `/api/admin/danmaku/{id}` | 删一条，同上鉴权 |
+
+管理接口的 `id` 就是留言的 `id`（表里的 RowKey，形如 `9999999999999-1a2b3c4d`），
+后端会先校验这个形状再删，不会把任意字符串拼进请求。
+管理接口不走缓存（`Cache-Control: no-store`），公开列表带 30 秒缓存。
+`ADMIN_TOKEN` 没配时管理接口返回 503，令牌错返回 401（不带任何提示细节）。
 
 **限频**（按 IP 哈希，不存明文 IP）：
 

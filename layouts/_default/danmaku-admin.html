@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="light dark" />
+<meta name="text-scale" content="scale" />
+<title>弹幕管理 · Pill</title>
+<link rel="icon" href="/blog/img/favicon.png" />
+<style>
+  /* 这一页不进站点样式表：它是工具，不是文章。
+     配色沿用主站的纸色令牌，深色交给 light-dark()，不写两套。 */
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#efe0e0, #1b1618);
+    --card: light-dark(#ffffff, #241e20);
+    --ink: light-dark(#3a3735, #e8dede);
+    --muted: light-dark(#6b6260, #b8a8a8);
+    --rule: light-dark(#e3d3d3, #3a3134);
+    --accent: light-dark(#8a4a4a, #d99a9a);
+    --focus: light-dark(#8a4a4a, #d99a9a);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    padding: 2rem 1rem 4rem;
+    background: var(--paper);
+    color: var(--ink);
+    /* 不钉 px：根字号留给浏览器/系统，这一页也吃系统字号放大 */
+    font: 1rem/1.7 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  :where(a, button, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 1.35rem; margin: 0 0 0.3em; }
+  .sub { margin: 0 0 1.5em; color: var(--muted); font-size: 0.86rem; }
+  .sub a { color: var(--accent); }
+
+  .bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1.2rem; }
+  button {
+    font: inherit;
+    padding: 0.45em 1em;
+    border: 1px solid var(--rule);
+    border-radius: 0.4em;
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+  }
+  button:hover { border-color: var(--accent); }
+  button:disabled { opacity: 0.5; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  button.danger { color: var(--accent); border-color: var(--accent); }
+  input[type="password"], input[type="search"] {
+    font: inherit;
+    flex: 1 1 12em;
+    min-width: 0;
+    padding: 0.45em 0.7em;
+    border: 1px solid var(--rule);
+    border-radius: 0.4em;
+    background: var(--card);
+    color: var(--ink);
+  }
+  label.field { display: block; margin-bottom: 0.5rem; color: var(--muted); font-size: 0.82rem; }
+
+  .status { min-height: 1.4em; font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+  .status[data-kind="error"] { color: var(--accent); }
+
+  ol.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+  .item {
+    display: flex;
+    gap: 0.9rem;
+    align-items: flex-start;
+    padding: 0.85rem 1rem;
+    background: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: 0.6em;
+  }
+  .item-main { flex: 1; min-width: 0; }
+  .item-text { margin: 0 0 0.35em; white-space: pre-wrap; overflow-wrap: break-word; }
+  .item-meta { color: var(--muted); font-size: 0.78rem; display: flex; flex-wrap: wrap; gap: 0.5em 1em; }
+  .item-meta code { font-size: 0.75rem; opacity: 0.8; }
+  .swatch {
+    display: inline-block; width: 0.7em; height: 0.7em; border-radius: 50%;
+    border: 1px solid var(--rule); vertical-align: -0.05em; margin-right: 0.3em;
+  }
+  .empty { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+
+  /* 删除确认用原生 dialog：焦点限制、Esc、背景 inert 都是浏览器给的 */
+  dialog {
+    max-width: min(30rem, calc(100vw - 2rem));
+    padding: 1.4rem 1.5rem;
+    border: 1px solid var(--rule);
+    border-radius: 0.7em;
+    background: var(--card);
+    color: var(--ink);
+    font: inherit;
+  }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+  /* 两条缺一不可：没有它们，在遮罩上或对话框里滚动会把背后的页面一起滚 */
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { overflow: hidden; overscroll-behavior: contain; }
+  dialog h2 { font-size: 1.05rem; margin: 0 0 0.6em; }
+  dialog p { margin: 0 0 1.1em; overflow-wrap: break-word; }
+  dialog .quote { padding: 0.5em 0.8em; border-left: 3px solid var(--rule); color: var(--muted); }
+  dialog .actions { display: flex; justify-content: flex-end; gap: 0.6rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>弹幕管理</h1>
+  <p class="sub">
+    令牌只存在这台浏览器的 localStorage 里，不进仓库、不进页面源码。
+    对应函数应用环境变量 <code>ADMIN_TOKEN</code>。
+    内容编辑回 <a href="/blog/admin/">内容后台</a>。
+  </p>
+
+  <form class="bar" id="auth-form" hidden>
+    <label class="field" for="token" style="flex:1 1 100%; margin:0">
+      管理令牌
+    </label>
+    <input type="password" id="token" name="token" autocomplete="current-password"
+           placeholder="粘贴 ADMIN_TOKEN" required />
+    <button class="primary" type="submit">保存并载入</button>
+  </form>
+
+  <div class="bar" id="actions" hidden>
+    <button type="button" id="reload">刷新</button>
+    <button type="button" id="forget" class="danger">清除令牌</button>
+    <input type="search" id="filter" placeholder="按内容或 IP 哈希过滤" aria-label="过滤留言" />
+  </div>
+
+  <p class="status" id="status" role="status" aria-live="polite"></p>
+  <ol class="list" id="list" aria-label="留言列表"></ol>
+  <p class="empty" id="empty" hidden></p>
+</div>
+
+<dialog id="confirm" aria-labelledby="confirm-title" closedby="any">
+  <form method="dialog">
+    <h1 id="confirm-title">删掉这条？</h1>
+    <p class="quote" id="confirm-text"></p>
+    <p>删了就找不回来，后台和页面都会立刻消失。</p>
+    <div class="actions">
+      <button value="cancel" autofocus>算了</button>
+      <button value="delete" class="danger">删掉</button>
+    </div>
+  </form>
+</dialog>
+
+{{- /* 必须在下面那段脚本之前注入：脚本一解析到就执行，晚一步 API 就是 undefined */}}
+<script>window.DANMAKU_API = {{ .Site.Params.danmakuApi }};</script>
+<script>
+(function () {
+  "use strict";
+
+  // 由 Hugo 从 hugo.toml 的 params.danmakuApi 注入，不在这里重复写地址
+  var API = window.DANMAKU_API;
+  var KEY = "danmaku-admin-token";
+
+  var authForm = document.getElementById("auth-form");
+  var tokenInput = document.getElementById("token");
+  var actions = document.getElementById("actions");
+  var statusEl = document.getElementById("status");
+  var listEl = document.getElementById("list");
+  var emptyEl = document.getElementById("empty");
+  var filterEl = document.getElementById("filter");
+  var confirmEl = document.getElementById("confirm");
+  var confirmText = document.getElementById("confirm-text");
+
+  var items = [];
+  var pendingId = null;
+  var busy = false;
+
+  function getToken() {
+    try { return localStorage.getItem(KEY) || ""; } catch (e) { return ""; }
+  }
+  function setToken(v) {
+    try { v ? localStorage.setItem(KEY, v) : localStorage.removeItem(KEY); } catch (e) {}
+  }
+  function say(msg, kind) {
+    statusEl.textContent = msg || "";
+    statusEl.dataset.kind = kind || "";
+  }
+
+  function fmtTime(ts) {
+    if (!ts) return "时间不明";
+    var d = new Date(ts);
+    var p = function (n) { return String(n).padStart(2, "0"); };
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) +
+      " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+
+  var COLOR_HEX = {
+    "": "currentColor", pink: "#d98fa0", green: "#8ba886", yellow: "#c0b070",
+    blue: "#8ba3bb", purple: "#a08bb8", orange: "#c99a6a"
+  };
+
+  function render() {
+    var q = filterEl.value.trim().toLowerCase();
+    var shown = items.filter(function (it) {
+      if (!q) return true;
+      return (it.text || "").toLowerCase().indexOf(q) >= 0 ||
+        (it.ip || "").toLowerCase().indexOf(q) >= 0 ||
+        (it.name || "").toLowerCase().indexOf(q) >= 0;
+    });
+
+    listEl.textContent = "";
+    shown.forEach(function (it) {
+      var li = document.createElement("li");
+      li.className = "item";
+
+      var main = document.createElement("div");
+      main.className = "item-main";
+
+      var p = document.createElement("p");
+      p.className = "item-text";
+      // 留言是别人写的，一律 textContent，绝不拼 HTML
+      p.textContent = it.text;
+      main.appendChild(p);
+
+      var meta = document.createElement("div");
+      meta.className = "item-meta";
+
+      var color = document.createElement("span");
+      var dot = document.createElement("span");
+      dot.className = "swatch";
+      dot.style.background = COLOR_HEX[it.color] || COLOR_HEX[""];
+      color.appendChild(dot);
+      color.appendChild(document.createTextNode(it.color || "默认"));
+      meta.appendChild(color);
+
+      var t = document.createElement("span");
+      t.textContent = fmtTime(it.ts);
+      meta.appendChild(t);
+
+      if (it.name) {
+        var nm = document.createElement("span");
+        nm.textContent = it.name;
+        meta.appendChild(nm);
+      }
+
+      if (it.ip) {
+        var ip = document.createElement("code");
+        ip.textContent = it.ip.slice(0, 8);
+        ip.title = "IP 哈希前 8 位，同一串 = 同一个人";
+        meta.appendChild(ip);
+      }
+
+      main.appendChild(meta);
+      li.appendChild(main);
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "danger";
+      del.textContent = "删除";
+      del.setAttribute("aria-label", "删除这条留言：" + it.text.slice(0, 20));
+      del.addEventListener("click", function () { askDelete(it); });
+      li.appendChild(del);
+
+      listEl.appendChild(li);
+    });
+
+    emptyEl.hidden = shown.length > 0;
+    if (!shown.length) {
+      emptyEl.textContent = items.length
+        ? "没有匹配的留言。"
+        : "还没有人说话。";
+    }
+  }
+
+  function askDelete(it) {
+    pendingId = it.id;
+    confirmText.textContent = it.text;
+    confirmEl.showModal();
+  }
+
+  confirmEl.addEventListener("close", function () {
+    var id = pendingId;
+    var value = confirmEl.returnValue;
+    // Esc 或其他关闭方式不带值；浏览器不保证清掉上一次的，手动重置
+    confirmEl.returnValue = "";
+    pendingId = null;
+    if (value === "delete" && id) remove(id);
+  });
+
+  function load() {
+    var token = getToken();
+    if (!token) return showAuth();
+    say("载入中…");
+    fetch(API + "/admin/danmaku", {
+      headers: { Authorization: "Bearer " + token, Accept: "application/json" }
+    })
+      .then(function (r) {
+        if (r.status === 401) { setToken(""); throw new Error("AUTH"); }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        return r.json();
+      })
+      .then(function (data) {
+        items = (data && data.items) || [];
+        actions.hidden = false;
+        authForm.hidden = true;
+        say("共 " + items.length + " 条。");
+        render();
+      })
+      .catch(function (e) {
+        if (e.message === "AUTH") { say("令牌不对，请重新输入。", "error"); return showAuth(); }
+        say("载入失败：" + e.message, "error");
+      });
+  }
+
+  function showAuth() {
+    authForm.hidden = false;
+    actions.hidden = true;
+    listEl.textContent = "";
+    emptyEl.hidden = true;
+    tokenInput.focus();
+  }
+
+  function remove(id) {
+    if (busy) return;
+    busy = true;
+    var token = getToken();
+    say("删除中…");
+    fetch(API + "/admin/danmaku/" + encodeURIComponent(id), {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + token, Accept: "application/json" }
+    })
+      .then(function (r) {
+        if (r.status === 401) { setToken(""); throw new Error("AUTH"); }
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        items = items.filter(function (it) { return it.id !== id; });
+        say("已删除，剩 " + items.length + " 条。");
+        render();
+      })
+      .catch(function (e) {
+        if (e.message === "AUTH") { say("令牌已失效，请重新输入。", "error"); return showAuth(); }
+        say("删除失败：" + e.message, "error");
+      })
+      .then(function () { busy = false; });
+  }
+
+  authForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var v = tokenInput.value.trim();
+    if (!v) return;
+    setToken(v);
+    tokenInput.value = "";
+    load();
+  });
+
+  document.getElementById("reload").addEventListener("click", load);
+  document.getElementById("forget").addEventListener("click", function () {
+    setToken("");
+    items = [];
+    say("令牌已清除。");
+    showAuth();
+  });
+  filterEl.addEventListener("input", render);
+
+  load();
+})();
+</script>
+</body>
+</html>

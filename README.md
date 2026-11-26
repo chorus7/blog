@@ -236,6 +236,7 @@ https://chorus7.github.io/blog/
 |---|---|
 | 函数应用 | `pill-danmaku`，`https://pill-danmaku.azurewebsites.net` |
 | 接口 | `GET /api/danmaku` 列表、`POST /api/danmaku` 发一条 |
+| 管理接口 | `GET /api/admin/danmaku` 全量、`DELETE /api/admin/danmaku/{id}` 删一条 |
 | 存储账户 | `pan0020`，表 `danmaku` |
 | 前端配置 | `hugo.toml` 的 `params.danmakuApi`，**留空则整块不渲染** |
 
@@ -245,10 +246,25 @@ CORS 只放行 `https://chorus7.github.io` 和本地 `8123` 端口。
 **部署**：推 `danmaku-api/` 的改动 → workflow「部署弹幕后端」自动打包上传。
 详细踩坑记录见 `danmaku-api/README.md`。
 
-**手机上能管弹幕吗**：目前**不能**。后端只有 GET/POST，没有删除接口，
-也没有管理界面。要删留言只能在电脑上跑脚本（`danmaku-api/` 里用
-`@azure/data-tables` 遍历删除），或去 Azure Portal 翻表存储手动删。
-这块是待补的功能。
+### 管弹幕（删除）
+
+地址：**https://chorus7.github.io/blog/admin/danmaku/**（内容后台里也有入口，见下）
+
+1. 第一次打开会要令牌，粘贴函数应用环境变量 `ADMIN_TOKEN` 的值，存在这台浏览器的 localStorage 里。
+2. 列表显示全部留言，带颜色、时间、IP 哈希前 8 位（同一串 = 同一个人，用来认刷屏源）。
+3. 点「删除」→ 原生确认对话框 →「删掉」。删完列表立刻少一条。
+   文章页上的弹幕走公开接口、带 30 秒 `Cache-Control`，最多等半分钟才消失。
+4. 换设备或怀疑令牌泄露，点「清除令牌」重输；真要换令牌，去 Azure 改 `ADMIN_TOKEN` 再重输。
+
+> `ADMIN_TOKEN` 没配时管理接口直接返回 503，不会裸奔。
+> 令牌**只存在浏览器里**，不进仓库、不进页面源码、不写进 `config.yml`。
+
+**从哪进**：后台 `/blog/admin/` 页右下角常驻一个「弹幕管理」按钮，登录前后都在。
+登录后 Sveltia 侧栏也会多一项，但**那一项在窄屏（<768px）不显示**——Sveltia 源码里
+`isSmallScreen` 时自定义页列表直接返回空数组，所以手机上只能靠右下角那个按钮。
+右下角按钮是 `static/admin/index.html` 里的普通 `<a>`，不依赖 Sveltia 是否加载成功。
+
+**手机上能管吗**：能，这页是响应式的，手机浏览器打开同一个地址即可。
 
 ---
 
@@ -263,6 +279,7 @@ CORS 只放行 `https://chorus7.github.io` 和本地 `8123` 端口。
 | 本地预览 | `hugo server -D`，开 `localhost:1313/blog/`（**必须带 /blog/**） |
 | 图片太多仓库变大 | 已自动分流到 Azure Blob，见第五节 |
 | 换手机 / 换浏览器 | 重新在 `/blog/admin/` 输一次令牌 |
+| 删一条弹幕 | `/blog/admin/danmaku/`，见第六节 |
 
 ---
 
@@ -278,6 +295,8 @@ CORS 只放行 `https://chorus7.github.io` 和本地 `8123` 端口。
 | 加 Sveltia 后台（`static/admin/`） | 手机/电脑浏览器里直接写文、插图、发布，不用配 Git 客户端 |
 | 加 `scripts/offload-images.mjs` | 大图自动进 Azure Blob，仓库不膨胀、不占 Pages 带宽 |
 | 加弹幕留言（`danmaku-api/` + `assets/js/danmaku.js`） | 文章页可匿名留言，后端 Azure Functions + 表存储 |
+| 加弹幕管理页（`content/admin/danmaku.md` + `layouts/_default/danmaku-admin.html`） | 后台里直接看全部留言、删掉刷屏的，不用去 Azure Portal 翻表 |
+| `danmaku-api/src/cors.js` 抽出 CORS 白名单 | 公开接口和管理接口共用一份，避免两处各写一份对不上 |
 
 > 注：`scripts/` 目录没有删除，现在放的是大图分流脚本，与当初被移除的
 > Notion 同步脚本是两回事。
@@ -299,6 +318,14 @@ CORS 只放行 `https://chorus7.github.io` 和本地 `8123` 端口。
 7. **改了 CSS/JS 但页面没变**：Hugo 的资源指纹会缓存，删掉 `resources/_gen` 再构建。
 8. **后台配置别写 Sveltia 不认的字段**：`locale`、`slug.encoding`、`sort_by`、
    `sort_direction` 都不支持，写了只会在控制台刷警告。`logo_url` 已弃用，改用 `logo.src`。
+9. **Sveltia 的自定义页只能走 JS API**：`config.yml` 里没有 `custom_pages` 这种字段
+   （那是 i18n 文案键），要在 `static/admin/index.html` 里调
+   `CMS.registerCustomPage({ id, label, ... })` 注册，弹幕管理页就是这么挂上去的。
+   **但侧栏里那一项在窄屏（<768px）不渲染**（`isSmallScreen` 时自定义页列表返回空数组），
+   手机上没有入口，所以后台页右下角另放了一个不依赖 Sveltia 的常驻 `<a>` 按钮。
+10. **页脚的联系方式都走 `params`**：`douyin`、`email` 留空则对应胶囊不显示，
+   类名统一 `.footer-link`；品牌图标（抖音）实心填充、lucide 描边图标不填充，
+   由 `svg:not(.lucide)` 区分，别给 `.footer-link svg` 无差别加 `fill`。
 
 ---
 

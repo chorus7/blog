@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="robots" content="noindex, nofollow" />
 <title>后台 · Pill</title>
 <link rel="icon" href="/blog/img/favicon.png" />
@@ -18,6 +18,45 @@
   }
   #boot { text-align: center; }
   #boot p { margin: 0.5em 0 0; color: #6b6260; font-size: 13px; }
+
+  /* Sveltia 挂载后整个界面是 position:fixed 的全屏层，把这里的占位文字盖住了，
+     但它还留在 DOM 里。挂载完就把它拿掉，免得残留在无障碍树里。 */
+  body:has(.sui) #boot { display: none; }
+
+  /* 弹幕管理入口（常驻，不依赖 Sveltia）。
+     为什么不用 CMS.registerCustomPage 就够了：Sveltia 的侧栏在窄屏直接
+     不渲染自定义页（源码里 isSmallScreen 时列表返回空数组），手机上等于没入口。
+     这里固定挂在右下角，任何屏幕宽度、登录前后都在。 */
+  .dm-entry {
+    position: fixed;
+    /* 固定贴右下角：iOS 底部有 Home 指示条、横屏刘海会切到右边，
+       用安全区把按钮从系统 UI 上推开（没有这些 inset 时 env() 回退 0）。 */
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: max(12px, env(safe-area-inset-bottom, 0px));
+    z-index: 2147483000;
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.45em 0.85em;
+    border: 1px solid #d8c3c3;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgb(0 0 0 / 0.14);
+    color: #8a4a4a;
+    font: 14px/1.4 -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+    text-decoration: none;
+  }
+  .dm-entry:hover { background: #fdf2f2; border-color: #8a4a4a; }
+  .dm-entry:focus-visible { outline: 2px solid #8a4a4a; outline-offset: 2px; }
+  /* 触控屏上手指没有鼠标准，命中区按 44×44 给（鼠标环境 34px 高够用） */
+  @media (pointer: coarse) {
+    .dm-entry { min-block-size: 44px; min-inline-size: 44px; }
+  }
+  @media (prefers-color-scheme: dark) {
+    .dm-entry { background: #241e20; border-color: #4a3d40; color: #d99a9a; }
+    .dm-entry:hover { background: #2e2629; border-color: #d99a9a; }
+  }
 </style>
 </head>
 <body>
@@ -26,6 +65,10 @@
   <p>首次打开需要几秒，之后会缓存。</p>
 </div>
 <noscript>后台需要 JavaScript，请开启后重试。</noscript>
+
+<!-- 弹幕管理入口：普通链接，不依赖 Sveltia 是否加载成功。
+     窄屏下 Sveltia 侧栏不渲染自定义页，只能靠这个进得去。 -->
+<a class="dm-entry" href="./danmaku/">弹幕管理</a>
 
 <!-- 兼容垫片：Sveltia 2026 版启动前会检测三项 2025 新特性，
      缺任意一项就直接渲染「Your browser is not supported」整页白屏。
@@ -70,5 +113,22 @@
      jsdelivr 在国内直连不通，unpkg 拉 2.5MB 要 20 秒，
      本地化后首屏和 chunk 都从本站取。 -->
 <script src="./dist/sveltia-cms.js"></script>
+<script>
+// 在后台左侧菜单里加一个入口指向弹幕管理页。
+// Sveltia 的自定义页只能通过 JS 注册（CMS.registerCustomPage），不能写在 config.yml 里；
+// 文档保证「初始化前后注册都可以」，所以直接排在 sveltia-cms.js 后面即可。
+// 注意：侧栏里的这一项在窄屏（<768px）不渲染，所以页面里另有一个常驻的 .dm-entry 链接。
+(function () {
+  if (!window.CMS || typeof window.CMS.registerCustomPage !== 'function') return;
+  window.CMS.registerCustomPage({
+    id: 'danmaku',
+    label: '弹幕管理',
+    icon: 'forum',
+    // 相对当前后台页解析 → /blog/admin/danmaku/
+    url: './danmaku/',
+    newTab: true
+  });
+})();
+</script>
 </body>
 </html>
