@@ -44,7 +44,8 @@
    | `WEBSITE_NODE_DEFAULT_VERSION` | `~20` |
 
 4. 左侧 **CORS** → 添加两条来源：
-   - `https://chorus7.github.io`
+   - `https://404.kz.ci`
+   - `https://www.404.kz.ci`
    - `http://127.0.0.1:8123`（本地预览用）
 
    门户里这份是**兜底**：函数自己在响应里也写 CORS 头，白名单在 `src/cors.js`，

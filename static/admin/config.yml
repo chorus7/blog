@@ -14,12 +14,12 @@ backend:
   # 如需草稿态，在文章里把 draft 打开即可，Hugo 默认不渲染 draft。
 
 # 站点发布地址，后台预览用
-site_url: https://chorus7.github.io/blog/
-display_url: https://chorus7.github.io/blog/
+site_url: https://404.kz.ci/
+display_url: https://404.kz.ci/
 
 # 站点 logo。Sveltia 已弃用顶层的 logo_url，改用 logo.src。
 logo:
-  src: https://chorus7.github.io/blog/img/favicon.png
+  src: https://404.kz.ci/img/favicon.png
 
 # 界面语言不在这里设：Sveltia 没有全局 locale 选项，
 # 会自动跟随浏览器语言（中文浏览器就是中文界面）。
@@ -29,7 +29,7 @@ logo:
 # ============================================================
 # 顶层默认：文章以外的图片放 static/img/uploads
 media_folder: static/img/uploads
-public_folder: /blog/img/uploads
+public_folder: /img/uploads
 
 media_libraries:
   # Azure Blob 作为第二图床。SAS 令牌不写在这里，
