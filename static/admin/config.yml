@@ -14,12 +14,12 @@ backend:
   # 如需草稿态，在文章里把 draft 打开即可，Hugo 默认不渲染 draft。
 
 # 站点发布地址，后台预览用
-site_url: https://404.kz.ci/
-display_url: https://404.kz.ci/
+site_url: https://oio.xyz.ci/
+display_url: https://oio.xyz.ci/
 
 # 站点 logo。Sveltia 已弃用顶层的 logo_url，改用 logo.src。
 logo:
-  src: https://404.kz.ci/img/favicon.png
+  src: https://oio.xyz.ci/img/favicon.png
 
 # 界面语言不在这里设：Sveltia 没有全局 locale 选项，
 # 会自动跟随浏览器语言（中文浏览器就是中文界面）。
