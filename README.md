@@ -4,12 +4,12 @@
 
 | 场景 | 用什么 |
 |---|---|
-| 手机 / 电脑上正经排版、插图 | **Sveltia 后台** → `https://soloshow.eu.cc/admin/` |
+| 手机 / 电脑上正经排版、插图 | **Sveltia 后台** → `https://oio.xyz.ci/admin/` |
 | 改错字、临时小改 | GitHub 网页直接编辑 |
 | 习惯笔记流 | Obsidian + Git 插件 |
 
 技术栈：写作端（后台 / Obsidian）→ commit 到 main → GitHub Actions（Hugo 构建）
-→ GitHub Pages（发布）。大图另走 Azure Blob，构建时自动分流。
+→ Cloudflare Pages（发布）。大图另走 Azure Blob，构建时自动分流。
 
 好处是文字和图片都进 git，不依赖任何第三方接口，不会出现外链失效。
 
@@ -19,7 +19,7 @@
 
 | 场景 | 用什么 | 前提 |
 |---|---|---|
-| 有网、想正经排版、插图 | **Sveltia 后台** `https://soloshow.eu.cc/admin/` | 手机上输一次 GitHub 令牌 |
+| 有网、想正经排版、插图 | **Sveltia 后台** `https://oio.xyz.ci/admin/` | 手机上输一次 GitHub 令牌 |
 | 只改几个字、修错别字 | GitHub 网页 / App 直接编辑 | 已登录 GitHub |
 | 习惯 Obsidian 笔记流 | Obsidian + Git 插件 | 见第三节 |
 
@@ -27,7 +27,7 @@
 
 ### 1. Sveltia 后台（推荐）
 
-地址：**https://soloshow.eu.cc/admin/**
+地址：**https://oio.xyz.ci/admin/**
 
 **首次使用**（只需一次）：
 
@@ -202,7 +202,7 @@ main 分支
       ├─ 大图分流：>300KB 的图传 Azure Blob，引用改写成 Blob 地址
       └─ Hugo 构建 → public/
     ↓  deploy-pages
-https://soloshow.eu.cc/
+https://oio.xyz.ci/
 ```
 
 不需要再登录任何后台，也不需要手动跑脚本。
@@ -241,7 +241,7 @@ https://soloshow.eu.cc/
 | 前端配置 | `hugo.toml` 的 `params.danmakuApi`，**留空则整块不渲染** |
 
 **限制**：同 IP 20 秒一条；内容含链接、超 80 字、空内容都会被拒。
-CORS 只放行 `https://soloshow.eu.cc`、`https://www.soloshow.eu.cc` 和本地 `8123` 端口。
+CORS 只放行 `https://oio.xyz.ci`、`https://soloshow.eu.cc`、`https://www.soloshow.eu.cc` 和本地 `8123` 端口。
 
 > 管理接口的路径是 `manage` 不是 `admin`：Azure Functions 的 host 把 `admin`
 > 当内置管理段保留，route 以 `admin` 开头会被**静默丢弃**（不报错、函数列表里也没有），
@@ -252,7 +252,7 @@ CORS 只放行 `https://soloshow.eu.cc`、`https://www.soloshow.eu.cc` 和本地
 
 ### 管弹幕（删除）
 
-地址：**https://soloshow.eu.cc/admin/danmaku/**（内容后台里也有入口，见下）
+地址：**https://oio.xyz.ci/admin/danmaku/**（内容后台里也有入口，见下）
 
 1. 第一次打开会要令牌，粘贴函数应用环境变量 `ADMIN_TOKEN` 的值，存在这台浏览器的 localStorage 里。
 2. 列表显示全部留言，带颜色、时间、IP 哈希前 8 位（同一串 = 同一个人，用来认刷屏源）。
@@ -317,7 +317,7 @@ CORS 只放行 `https://soloshow.eu.cc`、`https://www.soloshow.eu.cc` 和本地
 4. **不要删 `.obsidian/plugins/`**，那是插件本体，删了手机端就得重新装。
 5. **文章文件夹名**建议只用英文、数字、连字符，避免中文路径在不同系统上的编码问题。
    URL 也干净。
-6. **本地预览不再带 `/blog/`**：`baseURL` 是 `https://soloshow.eu.cc/`（根路径站点），
+6. **本地预览不再带 `/blog/`**：`baseURL` 是 `https://oio.xyz.ci/`（根路径站点），
    所以 `hugo server` 后直接开 `localhost:1313/` 即可。
    2026 年 12 月之前站点挂在 `chorus7.github.io/blog/` 子路径下，那时才需要带前缀。
 7. **改了 CSS/JS 但页面没变**：Hugo 的资源指纹会缓存，删掉 `resources/_gen` 再构建。

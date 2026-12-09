@@ -43,8 +43,9 @@
    | `ADMIN_TOKEN` | 管理接口的令牌，随便一串长随机字符（**必填**，不填管理接口返回 503） |
    | `WEBSITE_NODE_DEFAULT_VERSION` | `~20` |
 
-4. 左侧 **CORS** → 添加两条来源：
-   - `https://soloshow.eu.cc`
+4. 左侧 **CORS** → 添加来源：
+   - `https://oio.xyz.ci`（主域）
+   - `https://soloshow.eu.cc`（备用）
    - `https://www.soloshow.eu.cc`
    - `http://127.0.0.1:8123`（本地预览用）
 
