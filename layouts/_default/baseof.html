@@ -55,5 +55,7 @@
 		{{- $js := resources.Get "js/main.js" | minify | fingerprint }}
 		<script src="{{ $js.RelPermalink }}" defer></script>
 		{{ block "scripts" . }}{{ end }}
+		{{/* 访客统计像素（自托管 Visitor_Statistics） */}}
+		<img src="https://visitor-stats.pages.dev/_panel.png" width="1" height="1" alt="" aria-hidden="true" loading="eager" referrerpolicy="no-referrer-when-downgrade" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;border:0">
 	</body>
 </html>
