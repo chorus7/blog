@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="color-scheme" content="light dark" />
+<title>访客记录 · Pill</title>
+<link rel="icon" href="/img/favicon.png" />
+<style>
+  /* 这一页是工具，不进站点样式表。配色沿用主站纸色令牌，深色交给 light-dark()。 */
+  :root {
+    color-scheme: light dark;
+    --paper: light-dark(#efe0e0, #1b1618);
+    --card: light-dark(#ffffff, #241e20);
+    --ink: light-dark(#3a3735, #e8dede);
+    --muted: light-dark(#6b6260, #b8a8a8);
+    --rule: light-dark(#e3d3d3, #3a3134);
+    --accent: light-dark(#8a4a4a, #d99a9a);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem/1.6 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.6rem 1rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--rule);
+  }
+  .topbar h1 { font-size: 1rem; margin: 0; font-weight: 600; white-space: nowrap; }
+  .topbar .sub { margin: 0; flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: 0.8rem; }
+  .topbar .sub a { color: var(--accent); }
+  .topbar .open {
+    flex: 0 0 auto;
+    padding: 0.35em 0.8em;
+    border: 1px solid var(--rule);
+    border-radius: 0.4em;
+    background: var(--card);
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+  .topbar .open:hover { border-color: var(--accent); }
+  .frame-wrap { flex: 1 1 auto; min-height: 0; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>访客记录</h1>
+  <p class="sub">数据来自自建统计面板，内嵌展示。内容编辑回 <a href="/admin/">内容后台</a>。</p>
+  <a class="open" href="https://visitor-stats.pages.dev/" target="_blank" rel="noopener">新窗口打开</a>
+</div>
+<div class="frame-wrap">
+  {{- /* 内嵌自建统计面板。_headers 已用 CSP frame-ancestors 放行 oio.xyz.ci，
+         面板自带密码登录，令牌存在入口域名的 localStorage。 */}}
+  <iframe src="https://visitor-stats.pages.dev/" title="访客统计面板"
+    referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>
+</div>
+</body>
+</html>

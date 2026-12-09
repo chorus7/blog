@@ -27,13 +27,19 @@
      为什么不用 CMS.registerCustomPage 就够了：Sveltia 的侧栏在窄屏直接
      不渲染自定义页（源码里 isSmallScreen 时列表返回空数组），手机上等于没入口。
      这里固定挂在右下角，任何屏幕宽度、登录前后都在。 */
-  .dm-entry {
+  /* 入口容器：固定贴右下角，多个入口向上堆叠。
+     iOS 底部有 Home 指示条、横屏刘海会切到右边，用安全区把按钮从系统 UI 上推开。 */
+  .adm-entries {
     position: fixed;
-    /* 固定贴右下角：iOS 底部有 Home 指示条、横屏刘海会切到右边，
-       用安全区把按钮从系统 UI 上推开（没有这些 inset 时 env() 回退 0）。 */
     right: max(12px, env(safe-area-inset-right, 0px));
     bottom: max(12px, env(safe-area-inset-bottom, 0px));
     z-index: 2147483000;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+    gap: 0.5rem;
+  }
+  .dm-entry {
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
@@ -66,9 +72,13 @@
 </div>
 <noscript>后台需要 JavaScript，请开启后重试。</noscript>
 
-<!-- 弹幕管理入口：普通链接，不依赖 Sveltia 是否加载成功。
-     窄屏下 Sveltia 侧栏不渲染自定义页，只能靠这个进得去。 -->
-<a class="dm-entry" href="./danmaku/">弹幕管理</a>
+<!-- 后台工具入口：普通链接，不依赖 Sveltia 是否加载成功。
+     窄屏下 Sveltia 侧栏不渲染自定义页，只能靠这些常驻链接进得去。
+     顺序（column-reverse）：访客记录在上、弹幕管理贴底。 -->
+<div class="adm-entries">
+  <a class="dm-entry" href="./visitors/">访客记录</a>
+  <a class="dm-entry" href="./danmaku/">弹幕管理</a>
+</div>
 
 <!-- 兼容垫片：Sveltia 2026 版启动前会检测三项 2025 新特性，
      缺任意一项就直接渲染「Your browser is not supported」整页白屏。
@@ -126,6 +136,14 @@
     icon: 'forum',
     // 相对当前后台页解析 → /admin/danmaku/
     url: './danmaku/',
+    newTab: true
+  });
+  window.CMS.registerCustomPage({
+    id: 'visitors',
+    label: '访客记录',
+    icon: 'analytics',
+    // 相对当前后台页解析 → /admin/visitors/
+    url: './visitors/',
     newTab: true
   });
 })();
