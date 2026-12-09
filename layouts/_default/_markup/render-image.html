@@ -1,0 +1,11 @@
+{{- $dest := .Destination -}}
+{{- $alt := .Text | plainify -}}
+{{- $title := .Title -}}
+{{- $img := .Page.Resources.GetMatch $dest -}}
+{{- if $img -}}
+<img src="{{ $img.RelPermalink }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} width="{{ $img.Width }}" height="{{ $img.Height }}" loading="lazy" decoding="async">
+{{- else if hasPrefix $dest "http" -}}
+<img src="{{ $dest }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- else -}}
+<img src="{{ $dest | relURL }}" alt="{{ $alt }}"{{ with $title }} title="{{ . }}"{{ end }} loading="lazy" decoding="async">
+{{- end -}}

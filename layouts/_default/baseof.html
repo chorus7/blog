@@ -4,10 +4,24 @@
 	<meta charset="utf-8" />
 	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>{{ if .IsHome }}{{ .Site.Params.titleHome }}{{ else }}{{ .Site.Params.titleInner }}{{ end }}</title>
-	{{- with .Description }}
-	<meta name="description" content="{{ . }}">
-	{{- end }}
+	{{- $title := cond .IsHome .Site.Params.titleHome (printf "%s · %s" .Title .Site.Title) }}
+	<title>{{ $title }}</title>
+	{{- $desc := "" }}
+	{{- with .Description }}{{ $desc = . }}{{ else }}{{ if .IsPage }}{{ $desc = .Summary | plainify | truncate 160 "" }}{{ else }}{{ $desc = .Site.Params.description }}{{ end }}{{ end }}
+	<meta name="description" content="{{ $desc }}">
+	<link rel="canonical" href="{{ .Permalink }}">
+	<meta property="og:site_name" content="{{ .Site.Title }}">
+	<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+	<meta property="og:title" content="{{ $title }}">
+	<meta property="og:description" content="{{ $desc }}">
+	<meta property="og:url" content="{{ .Permalink }}">
+	{{- $ogimg := "" }}
+	{{- if .IsPage }}{{ with .Resources.ByType "image" }}{{ $ogimg = (index . 0).Permalink }}{{ end }}{{ end }}
+	{{- with $ogimg }}<meta property="og:image" content="{{ . }}">{{ end }}
+	<meta name="twitter:card" content="{{ if $ogimg }}summary_large_image{{ else }}summary{{ end }}">
+	<meta name="twitter:title" content="{{ $title }}">
+	<meta name="twitter:description" content="{{ $desc }}">
+	{{- with $ogimg }}<meta name="twitter:image" content="{{ . }}">{{ end }}
 	{{- /* 允许系统按用户的字体大小设置缩放。没有它，iOS 动态字体和
 	       浏览器「字号」设置都会被忽略，rem 只跟着写死的 16px 走。 */}}
 	<meta name="text-scale" content="scale">

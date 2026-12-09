@@ -1,4 +1,5 @@
 locale = "zh-CN"
+enableRobotsTXT = true
 # 站点配置 · 视觉照抄 juroku.net，内容为自己的
 baseURL = "https://oio.xyz.ci/"
 title = "Pill"
