@@ -8,7 +8,6 @@
 <title>访客记录 · Pill</title>
 <link rel="icon" href="/img/favicon.png" />
 <style>
-  /* 这一页是工具，不进站点样式表。配色沿用主站纸色令牌，深色交给 light-dark()。 */
   :root {
     color-scheme: light dark;
     --paper: light-dark(#efe0e0, #1b1618);
@@ -27,7 +26,7 @@
     flex-direction: column;
     background: var(--paper);
     color: var(--ink);
-    font: 1rem/1.6 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font: 1rem/1.55 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
   }
   .topbar {
     flex: 0 0 auto;
@@ -37,37 +36,172 @@
     padding: 0.6rem 1rem;
     background: var(--card);
     border-bottom: 1px solid var(--rule);
+    flex-wrap: wrap;
   }
   .topbar h1 { font-size: 1rem; margin: 0; font-weight: 600; white-space: nowrap; }
   .topbar .sub { margin: 0; flex: 1 1 auto; min-width: 0; color: var(--muted); font-size: 0.8rem; }
   .topbar .sub a { color: var(--accent); }
-  .topbar .open {
+  .btn {
     flex: 0 0 auto;
-    padding: 0.35em 0.8em;
+    padding: 0.35em 0.9em;
     border: 1px solid var(--rule);
     border-radius: 0.4em;
     background: var(--card);
     color: var(--accent);
-    text-decoration: none;
     font-size: 0.82rem;
-    white-space: nowrap;
+    cursor: pointer;
   }
-  .topbar .open:hover { border-color: var(--accent); }
-  .frame-wrap { flex: 1 1 auto; min-height: 0; }
-  iframe { display: block; width: 100%; height: 100%; border: 0; }
+  .btn:hover { border-color: var(--accent); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .wrap { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 0.8rem 1rem 2rem; }
+  .status { padding: 0.6rem 0; color: var(--muted); font-size: 0.85rem; }
+  .status.err { color: #b03a3a; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--rule); border-radius: 0.5em; overflow: hidden; font-size: 0.86rem; }
+  th, td { padding: 0.5em 0.7em; text-align: left; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted); background: var(--paper); position: sticky; top: 0; z-index: 1; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  td.ip, td.id { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; white-space: nowrap; }
+  td.time { white-space: nowrap; color: var(--muted); }
+  .pager { display: flex; align-items: center; gap: 0.8rem; padding: 0.9rem 0 0; }
+  .pager .info { color: var(--muted); font-size: 0.82rem; }
+  .empty { padding: 2rem 0; text-align: center; color: var(--muted); }
 </style>
 </head>
 <body>
 <div class="topbar">
   <h1>访客记录</h1>
-  <p class="sub">数据来自自建统计面板，内嵌展示。内容编辑回 <a href="/admin/">内容后台</a>。</p>
-  <a class="open" href="https://visitor-stats.pages.dev/" target="_blank" rel="noopener">新窗口打开</a>
+  <p class="sub">数据来自自建统计服务，凭内容后台登录态直接读取。回 <a href="/admin/">内容后台</a>。</p>
+  <button class="btn" id="refresh" type="button">刷新</button>
 </div>
-<div class="frame-wrap">
-  {{- /* 内嵌自建统计面板。_headers 已用 CSP frame-ancestors 放行 oio.xyz.ci，
-         面板自带密码登录，令牌存在入口域名的 localStorage。 */}}
-  <iframe src="https://visitor-stats.pages.dev/" title="访客统计面板"
-    referrerpolicy="no-referrer-when-downgrade" loading="lazy"></iframe>
+<div class="wrap">
+  <div class="status" id="status">加载中…</div>
+  <table id="tbl" hidden>
+    <thead><tr><th>时间</th><th>IP</th><th>归属地</th><th>标识符</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <div class="pager">
+    <button class="btn" id="prev" type="button" disabled>上一页</button>
+    <span class="info" id="pinfo"></span>
+    <button class="btn" id="next" type="button" disabled>下一页</button>
+  </div>
 </div>
+<script>
+(function () {
+  var API = 'https://visitor-stats.pages.dev/api/logs';
+  var PAGE_SIZE = 50;
+  var page = 1;
+  var statusEl = document.getElementById('status');
+  var tbl = document.getElementById('tbl');
+  var rowsEl = document.getElementById('rows');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('next');
+  var pinfo = document.getElementById('pinfo');
+  var refreshBtn = document.getElementById('refresh');
+
+  function getToken() {
+    try {
+      var raw = localStorage.getItem('sveltia-cms.user');
+      if (!raw) return '';
+      var o = JSON.parse(raw);
+      return (o && o.token) ? String(o.token) : '';
+    } catch (e) { return ''; }
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function fmtTime(v) {
+    if (v == null || v === '') return '';
+    if (typeof v === 'number' || /^\d+$/.test(String(v))) {
+      var n = Number(v);
+      var ms = n > 1e12 ? n : n * 1000;
+      var d = new Date(ms);
+      if (!isNaN(d.getTime())) return d.toLocaleString('zh-CN', { hour12: false });
+    }
+    var d2 = new Date(v);
+    if (!isNaN(d2.getTime())) return d2.toLocaleString('zh-CN', { hour12: false });
+    return String(v);
+  }
+
+  function fmtPlace(it) {
+    var parts = [it.country, it.region, it.city].filter(Boolean);
+    return parts.join(' ') || '—';
+  }
+
+  function setStatus(msg, isErr) {
+    statusEl.textContent = msg || '';
+    statusEl.className = 'status' + (isErr ? ' err' : '');
+    statusEl.hidden = !msg;
+  }
+
+  function render(items) {
+    if (!items.length) {
+      tbl.hidden = true;
+      setStatus('暂无访客记录。', false);
+      rowsEl.innerHTML = '';
+      return;
+    }
+    tbl.hidden = false;
+    setStatus('', false);
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i] || {};
+      html += '<tr>'
+        + '<td class="time">' + esc(fmtTime(it.ts || it.visit_date)) + '</td>'
+        + '<td class="ip">' + esc(it.ip || '') + '</td>'
+        + '<td>' + esc(fmtPlace(it)) + '</td>'
+        + '<td class="id">' + esc(it.identifier || '') + '</td>'
+        + '</tr>';
+    }
+    rowsEl.innerHTML = html;
+    pinfo.textContent = '第 ' + page + ' 页';
+    prevBtn.disabled = page <= 1;
+    nextBtn.disabled = items.length < PAGE_SIZE;
+  }
+
+  function load() {
+    var token = getToken();
+    if (!token) {
+      tbl.hidden = true;
+      rowsEl.innerHTML = '';
+      pinfo.textContent = '';
+      setStatus('未检测到登录态。请先在内容后台（/admin/）登录，再刷新本页。', true);
+      return;
+    }
+    setStatus('加载中…', false);
+    refreshBtn.disabled = true;
+    var url = API + '?page=' + page + '&pageSize=' + PAGE_SIZE;
+    fetch(url, { headers: { 'X-GitHub-Token': token }, cache: 'no-store' })
+      .then(function (r) {
+        if (r.status === 401) { throw new Error('AUTH'); }
+        if (!r.ok) { throw new Error('HTTP ' + r.status); }
+        return r.json();
+      })
+      .then(function (data) {
+        var items = (data && (data.items || data.logs)) || [];
+        render(items);
+      })
+      .catch(function (e) {
+        tbl.hidden = true;
+        pinfo.textContent = '';
+        if (e && e.message === 'AUTH') {
+          setStatus('登录态无效或已过期。请回内容后台（/admin/）重新登录后刷新本页。', true);
+        } else {
+          setStatus('加载失败：' + (e && e.message ? e.message : e), true);
+        }
+      })
+      .then(function () { refreshBtn.disabled = false; });
+  }
+
+  refreshBtn.addEventListener('click', function () { load(); });
+  prevBtn.addEventListener('click', function () { if (page > 1) { page--; load(); } });
+  nextBtn.addEventListener('click', function () { page++; load(); });
+
+  load();
+})();
+</script>
 </body>
 </html>

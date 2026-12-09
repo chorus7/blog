@@ -72,14 +72,6 @@
 </div>
 <noscript>后台需要 JavaScript，请开启后重试。</noscript>
 
-<!-- 后台工具入口：普通链接，不依赖 Sveltia 是否加载成功。
-     窄屏下 Sveltia 侧栏不渲染自定义页，只能靠这些常驻链接进得去。
-     顺序（column-reverse）：访客记录在上、弹幕管理贴底。 -->
-<div class="adm-entries">
-  <a class="dm-entry" href="./visitors/">访客记录</a>
-  <a class="dm-entry" href="./danmaku/">弹幕管理</a>
-</div>
-
 <!-- 兼容垫片：Sveltia 2026 版启动前会检测三项 2025 新特性，
      缺任意一项就直接渲染「Your browser is not supported」整页白屏。
      实际需要的是 Uint8Array 的 toHex / toBase64 / fromBase64，
