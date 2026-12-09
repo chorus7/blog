@@ -76,7 +76,7 @@
 <div class="wrap">
   <div class="status" id="status">加载中…</div>
   <table id="tbl" hidden>
-    <thead><tr><th>时间</th><th>IP</th><th>归属地</th><th>标识符</th></tr></thead>
+    <thead><tr><th>时间</th><th>IP</th><th>国家 / 运营商</th><th>标识符</th></tr></thead>
     <tbody id="rows"></tbody>
   </table>
   <div class="pager">
@@ -127,8 +127,9 @@
   }
 
   function fmtPlace(it) {
-    var parts = [it.country, it.region, it.city].filter(Boolean);
-    return parts.join(' ') || '—';
+    // 城市级数据不可靠（Cloudflare IP 库对中国城市常误判），只展示国家与运营商
+    var s = [it.country || '', it.isp || ''].filter(Boolean).join(' · ');
+    return s || '—';
   }
 
   function setStatus(msg, isErr) {
