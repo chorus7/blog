@@ -127,9 +127,12 @@
   }
 
   function fmtPlace(it) {
-    // 城市级数据不可靠（Cloudflare IP 库对中国城市常误判），只展示国家与运营商
-    var s = [it.country || '', it.isp || ''].filter(Boolean).join(' · ');
-    return s || '—';
+    // 国家 · 国内城市(高德补) · 运营商
+    var s = [];
+    if (it.country) s.push(it.country);
+    if (it.amap_city) s.push(it.amap_city);
+    if (it.isp) s.push(it.isp);
+    return s.length ? s.join(' · ') : '—';
   }
 
   function setStatus(msg, isErr) {
