@@ -24,3 +24,4 @@ ref/
 rounds/
 assets-plan.json
 .agent-tmp/
+.local/
