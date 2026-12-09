@@ -7,7 +7,7 @@
 	{{- $title := cond .IsHome .Site.Params.titleHome (printf "%s · %s" .Title .Site.Title) }}
 	<title>{{ $title }}</title>
 	{{- $desc := "" }}
-	{{- with .Description }}{{ $desc = . }}{{ else }}{{ if .IsPage }}{{ $desc = .Summary | plainify | truncate 160 "" }}{{ else }}{{ $desc = .Site.Params.description }}{{ end }}{{ end }}
+	{{- with .Description }}{{ $desc = . }}{{ else }}{{ if .IsPage }}{{ $desc = .Summary | plainify | replaceRE `\s+` ` ` | strings.TrimSpace | truncate 160 "" }}{{ else }}{{ $desc = .Site.Params.description }}{{ end }}{{ end }}
 	<meta name="description" content="{{ $desc }}">
 	<link rel="canonical" href="{{ .Permalink }}">
 	<meta property="og:site_name" content="{{ .Site.Title }}">
