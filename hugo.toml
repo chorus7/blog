@@ -1,6 +1,6 @@
 locale = "zh-CN"
 # 站点配置 · 视觉照抄 juroku.net，内容为自己的
-baseURL = "https://soloshow.eu.cc/"
+baseURL = "https://oio.xyz.ci/"
 title = "Pill"
 
 # 一天可发多篇，slug 精确到分钟

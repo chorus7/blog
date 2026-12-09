@@ -2,6 +2,7 @@
 // 免得两处各写一遍、以后改域名漏掉一边。
 
 export const ALLOWED = [
+  'https://oio.xyz.ci',
   'https://soloshow.eu.cc',
   'https://www.soloshow.eu.cc',
   'https://chorus7.github.io',
