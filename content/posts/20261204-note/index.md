@@ -1,5 +1,5 @@
 ---
-title: RIch
+title: 逢
 date: 2026-12-04T09:45:00+08:00
 slugname: note
 draft: false
