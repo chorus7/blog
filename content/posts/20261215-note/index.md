@@ -1,5 +1,5 @@
 ---
-title: ，，
+title: 生气╰（‵□′）╯
 date: 2026-12-15T08:57:00+08:00
 slugname: note
 draft: false
