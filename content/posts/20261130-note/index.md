@@ -1,5 +1,5 @@
 ---
-title: ！
+title: 公园游记
 date: 2026-11-30T16:28:00+08:00
 slugname: note
 draft: false
