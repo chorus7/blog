@@ -1,5 +1,5 @@
 ---
-title: '12.1'
+title: 12.1，该死的温柔
 date: 2026-12-01T21:46:00+08:00
 slugname: note
 draft: false
