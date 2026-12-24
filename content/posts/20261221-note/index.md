@@ -1,5 +1,5 @@
 ---
-title: 好像找到我期许的人生走向
+title: 也许找到我期许的人生走向
 date: 2026-12-21T13:18:00+08:00
 slugname: note
 draft: false
