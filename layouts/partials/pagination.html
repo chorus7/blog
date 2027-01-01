@@ -1,4 +1,5 @@
 {{ if gt .Paginator.TotalPages 1 }}
+	<nav class="pagination-nav" aria-label="分页">
 	<ul class="pagination">
 		{{- if .Paginator.HasPrev }}
 		<li class="page-item page-prev"><a class="page-link" href="{{ .Paginator.Prev.URL }}" rel="prev">{{ partial "icon.html" (dict "name" "chevron-left") }}Prev</a></li>
@@ -12,4 +13,5 @@
 		<li class="page-item page-next"></li>
 		{{- end }}
 	</ul>
+	</nav>
 {{ end }}

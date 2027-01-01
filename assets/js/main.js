@@ -1,4 +1,4 @@
-/* Acer 主题交互：深浅切换、目录手风琴、目录高亮。无依赖。 */
+/* Acer 主题交互：深浅切换、目录高亮、点击烟花。无依赖。 */
 (function () {
   "use strict";
   var root = document.documentElement;
@@ -7,45 +7,53 @@
   /* ---------- 深浅色 ---------- */
   function initTheme() {
     var btn = document.querySelector("[data-theme-toggle]");
-    function sync() {
-      var dark = root.dataset.theme === "dark";
+    var mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+    var memory = null;
+    function stored() {
+      try {
+        var v = localStorage.getItem("theme");
+        if (v === "light" || v === "dark") return v;
+      } catch (e) {}
+      return memory;
+    }
+    function system() {
+      return mq && mq.matches ? "dark" : "light";
+    }
+    function apply() {
+      var saved = stored();
+      var theme = saved || system();
+      var dark = theme === "dark";
+      root.dataset.theme = theme;
       var meta = document.querySelector('meta[name="color-scheme"]');
       var tc = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute("content", dark ? "dark" : "light");
+      if (meta) meta.setAttribute("content", saved || "light dark");
       if (tc) tc.setAttribute("content", dark ? THEME_COLOR.dark : THEME_COLOR.light);
       if (!btn) return;
       btn.setAttribute("aria-pressed", dark ? "true" : "false");
       var swap = btn.querySelector(".icon-swap");
       if (swap) swap.dataset.state = dark ? "b" : "a";
     }
-    sync();
+    apply();
     if (btn) {
       btn.addEventListener("click", function () {
-        root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
-        try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
-        sync();
+        var current = root.dataset.theme === "dark" ? "dark" : "light";
+        var target = current === "dark" ? "light" : "dark";
+        var sys = system();
+        try {
+          if (target === sys) { localStorage.removeItem("theme"); memory = null; }
+          else { localStorage.setItem("theme", target); memory = target; }
+        } catch (e) {
+          memory = target === sys ? null : target;
+        }
+        apply();
       });
     }
-  }
-
-  /* ---------- 目录手风琴（窄屏） ---------- */
-  function initAccordions() {
-    document.querySelectorAll("[data-toc-acc]").forEach(function (acc) {
-      var head = acc.querySelector(".t-acc-head");
-      var panel = acc.querySelector(".t-acc-panel");
-      if (!head || !panel) return;
-      function set(open) {
-        acc.dataset.open = open ? "true" : "false";
-        head.setAttribute("aria-expanded", open ? "true" : "false");
-        panel.style.maxHeight = open ? panel.scrollHeight + "px" : "0px";
-      }
-      set(false);
-      head.addEventListener("click", function () {
-        set(acc.dataset.open !== "true");
-      });
-      window.addEventListener("resize", function () {
-        if (acc.dataset.open === "true") panel.style.maxHeight = panel.scrollHeight + "px";
-      });
+    if (mq) {
+      if (mq.addEventListener) mq.addEventListener("change", apply);
+      else if (mq.addListener) mq.addListener(apply);
+    }
+    window.addEventListener("storage", function (e) {
+      if (e.key === "theme" || e.key === null) { memory = null; apply(); }
     });
   }
 
@@ -91,108 +99,69 @@
 
   /* ---------- 点击小烟花 ---------- */
   function initFireworks() {
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    var canvas = document.createElement("canvas");
-    if (!canvas.getContext) return;
-    canvas.className = "fx-fireworks";
-    canvas.setAttribute("aria-hidden", "true");
-    document.body.appendChild(canvas);
-    var ctx = canvas.getContext("2d");
-    var w = 0, h = 0, dpr = 1;
-    function resize() {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    }
-    resize();
-    window.addEventListener("resize", resize);
-    var particles = [];
-    var flashes = [];
-    var running = false;
-    var last = 0;
+    var reduce = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    if (reduce && reduce.matches) return;
+    if (!document.body || typeof Element.prototype.animate !== "function") return;
+    var layer = document.createElement("div");
+    layer.className = "fx-fireworks";
+    layer.setAttribute("aria-hidden", "true");
+    document.body.appendChild(layer);
     var COLORS = ["#b7472a", "#d96b3b", "#e8a23a", "#e07a5f", "#c94f3d", "#f0b24a"];
+    var MAX = 240;
+    var active = 0;
+    function spawnParticle(x, y, angle) {
+      var el = document.createElement("span");
+      el.className = "fx-particle";
+      var color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      var size = 2.6 + Math.random() * 2.4;
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.style.width = size + "px";
+      el.style.height = size + "px";
+      el.style.setProperty("--fx-color", color);
+      layer.appendChild(el);
+      active++;
+      var speed = 34 + Math.random() * 76;
+      var dx = Math.cos(angle) * speed;
+      var dy = Math.sin(angle) * speed - 12;
+      var drop = 18 + Math.random() * 22;
+      var dur = 620 + Math.random() * 460;
+      var anim = el.animate([
+        { transform: "translate(-50%, -50%) translate(0px, 0px) scale(1)", opacity: 1 },
+        { transform: "translate(-50%, -50%) translate(" + (dx * 0.58) + "px, " + (dy * 0.58 - 5) + "px) scale(0.9)", opacity: 0.9, offset: 0.5 },
+        { transform: "translate(-50%, -50%) translate(" + dx + "px, " + (dy + drop) + "px) scale(0.45)", opacity: 0 }
+      ], { duration: dur, easing: "cubic-bezier(0.16, 0.8, 0.36, 1)", fill: "forwards" });
+      function done() {
+        if (!el.parentNode) return;
+        el.remove();
+        active--;
+      }
+      anim.onfinish = done;
+      anim.oncancel = done;
+    }
+    function spawnRing(x, y) {
+      var el = document.createElement("span");
+      el.className = "fx-ring";
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      layer.appendChild(el);
+      var anim = el.animate([
+        { transform: "translate(-50%, -50%) scale(0.6)", opacity: 0.55 },
+        { transform: "translate(-50%, -50%) scale(7.5)", opacity: 0 }
+      ], { duration: 520, easing: "ease-out", fill: "forwards" });
+      function done() { if (el.parentNode) el.remove(); }
+      anim.onfinish = done;
+      anim.oncancel = done;
+    }
     function burst(x, y) {
+      if (reduce && reduce.matches) return;
       var count = 24 + Math.floor(Math.random() * 6);
+      if (active + count > MAX) count = Math.max(0, MAX - active);
       for (var i = 0; i < count; i++) {
         var angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
-        var speed = 1.2 + Math.random() * 3.0;
-        particles.push({
-          x: x, y: y, px: x, py: y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.35,
-          life: 1,
-          decay: 0.014 + Math.random() * 0.014,
-          size: 1.4 + Math.random() * 1.3,
-          color: COLORS[Math.floor(Math.random() * COLORS.length)]
-        });
+        spawnParticle(x, y, angle);
       }
-      flashes.push({ x: x, y: y, life: 1 });
-      if (particles.length > 240) particles.splice(0, particles.length - 240);
-      if (!running) {
-        running = true;
-        last = performance.now();
-        window.requestAnimationFrame(frame);
-      }
-    }
-    function frame(now) {
-      var dt = Math.min((now - last) / 16.667, 2.5);
-      last = now;
-      ctx.clearRect(0, 0, w, h);
-      ctx.lineCap = "round";
-      for (var j = flashes.length - 1; j >= 0; j--) {
-        var f = flashes[j];
-        f.life -= 0.09 * dt;
-        if (f.life <= 0) {
-          flashes.splice(j, 1);
-          continue;
-        }
-        ctx.globalAlpha = f.life * 0.55;
-        ctx.strokeStyle = "#e07a5f";
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, 3 + (1 - f.life) * 26, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      for (var i = particles.length - 1; i >= 0; i--) {
-        var p = particles[i];
-        p.px = p.x;
-        p.py = p.y;
-        p.vx *= Math.pow(0.985, dt);
-        p.vy = p.vy * Math.pow(0.985, dt) + 0.035 * dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        p.life -= p.decay * dt;
-        if (p.life <= 0) {
-          particles.splice(i, 1);
-          continue;
-        }
-        var alpha = Math.max(0, Math.min(1, p.life));
-        ctx.shadowColor = p.color;
-        ctx.shadowBlur = 6;
-        ctx.globalAlpha = alpha;
-        ctx.strokeStyle = p.color;
-        ctx.lineWidth = p.size;
-        ctx.beginPath();
-        ctx.moveTo(p.px, p.py);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-        ctx.globalAlpha = alpha * 0.9;
-        ctx.fillStyle = p.color;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * 0.55, 0, Math.PI * 2);
-        ctx.fill();
-      }
-      ctx.shadowBlur = 0;
-      ctx.shadowColor = "transparent";
-      ctx.globalAlpha = 1;
-      if (particles.length || flashes.length) window.requestAnimationFrame(frame);
-      else {
-        running = false;
-        ctx.clearRect(0, 0, w, h);
-      }
+      spawnRing(x, y);
     }
     var touchStart = null;
     document.addEventListener("pointerdown", function (e) {
@@ -214,7 +183,6 @@
 
   function boot() {
     initTheme();
-    initAccordions();
     initToc();
     initFireworks();
   }

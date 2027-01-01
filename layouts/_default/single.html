@@ -22,17 +22,17 @@
 					<span class="toc-title">Contents</span>
 					<nav class="toc" id="toc-rail">{{ . }}</nav>
 				</aside>
-				<div class="toc-inline t-acc" data-open="false" data-toc-acc>
-					<button class="t-acc-head" type="button" aria-expanded="false" aria-controls="toc-inline-panel">
-						<span>目录</span>
-						<span class="t-acc-chevron">{{ partial "icon.html" (dict "name" "chevron-down") }}</span>
-					</button>
-					<div class="t-acc-panel" id="toc-inline-panel">
-						<div class="t-acc-panel-inner">
-							<nav class="toc" id="toc-inline">{{ . }}</nav>
+					<details class="toc-inline t-acc">
+						<summary class="t-acc-head">
+							<span>目录</span>
+							<span class="t-acc-chevron" aria-hidden="true">{{ partial "icon.html" (dict "name" "chevron-down") }}</span>
+						</summary>
+						<div class="t-acc-panel">
+							<div class="t-acc-panel-inner">
+								<nav class="toc" id="toc-inline">{{ . }}</nav>
+							</div>
 						</div>
-					</div>
-				</div>
+					</details>
 				{{- end }}
 				{{- end }}
 

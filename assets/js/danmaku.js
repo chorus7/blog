@@ -21,7 +21,6 @@
   var countEl = root.querySelector("[data-danmaku-count]");
 
   var COLORS = ["", "pink", "green", "yellow", "blue", "purple", "orange"];
-  var color = "";
   var items = [];
   var laneCount = 0;
   var lastLane = 0;
@@ -159,7 +158,7 @@
     fetch(API + "/danmaku", {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({ text: text, color: color }),
+      body: JSON.stringify({ text: text, color: getColor() }),
     })
       .then(function (r) { return r.json().then(function (d) { return { s: r.status, d: d }; }); })
       .then(function (res) {
@@ -184,16 +183,9 @@
   }
 
   /* ---------- 颜色选择 ---------- */
-  function initColors() {
-    var btns = root.querySelectorAll("[data-danmaku-color]");
-    btns.forEach(function (b) {
-      b.addEventListener("click", function () {
-        color = b.dataset.danmakuColor || "";
-        btns.forEach(function (x) {
-          x.setAttribute("aria-pressed", x === b ? "true" : "false");
-        });
-      });
-    });
+  function getColor() {
+    var checked = form && form.querySelector('input[name="color"]:checked');
+    return checked ? checked.value : "";
   }
 
   /* ---------- 键盘 ---------- */
@@ -209,7 +201,6 @@
   }
 
   if (form) form.addEventListener("submit", send);
-  initColors();
   initKeys();
   load();
 

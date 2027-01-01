@@ -29,15 +29,16 @@
 		</div>
 
 		<div class="danmaku-row">
-			<div class="danmaku-colors" role="group" aria-label="弹幕颜色">
-				<button class="danmaku-swatch" type="button" data-danmaku-color="" aria-pressed="true" aria-label="默认颜色"></button>
-				<button class="danmaku-swatch" type="button" data-danmaku-color="pink" aria-pressed="false" aria-label="粉色"></button>
-				<button class="danmaku-swatch" type="button" data-danmaku-color="green" aria-pressed="false" aria-label="绿色"></button>
-				<button class="danmaku-swatch" type="button" data-danmaku-color="yellow" aria-pressed="false" aria-label="黄色"></button>
-				<button class="danmaku-swatch" type="button" data-danmaku-color="blue" aria-pressed="false" aria-label="蓝色"></button>
-				<button class="danmaku-swatch" type="button" data-danmaku-color="purple" aria-pressed="false" aria-label="紫色"></button>
-				<button class="danmaku-swatch" type="button" data-danmaku-color="orange" aria-pressed="false" aria-label="橙色"></button>
-			</div>
+			<fieldset class="danmaku-colors">
+				<legend class="sr-only">弹幕颜色</legend>
+				<label class="danmaku-swatch" data-danmaku-color=""><input class="sr-only" type="radio" name="color" value="" checked aria-label="默认颜色"></label>
+				<label class="danmaku-swatch" data-danmaku-color="pink"><input class="sr-only" type="radio" name="color" value="pink" aria-label="粉色"></label>
+				<label class="danmaku-swatch" data-danmaku-color="green"><input class="sr-only" type="radio" name="color" value="green" aria-label="绿色"></label>
+				<label class="danmaku-swatch" data-danmaku-color="yellow"><input class="sr-only" type="radio" name="color" value="yellow" aria-label="黄色"></label>
+				<label class="danmaku-swatch" data-danmaku-color="blue"><input class="sr-only" type="radio" name="color" value="blue" aria-label="蓝色"></label>
+				<label class="danmaku-swatch" data-danmaku-color="purple"><input class="sr-only" type="radio" name="color" value="purple" aria-label="紫色"></label>
+				<label class="danmaku-swatch" data-danmaku-color="orange"><input class="sr-only" type="radio" name="color" value="orange" aria-label="橙色"></label>
+			</fieldset>
 			<span class="danmaku-status" data-danmaku-status role="status" aria-live="polite"></span>
 		</div>
 	</form>

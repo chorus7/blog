@@ -1,8 +1,7 @@
 <!DOCTYPE html>
-<html lang="zh-CN" class="no-js" data-theme="light">
+	<html lang="zh-CN">
 	<head>
 	<meta charset="utf-8" />
-	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	{{- $title := cond .IsHome .Site.Params.titleHome (printf "%s · %s" .Title .Site.Title) }}
 	<title>{{ $title }}</title>
@@ -23,22 +22,21 @@
 	<meta name="twitter:description" content="{{ $desc }}">
 	{{- with $ogimg }}<meta name="twitter:image" content="{{ . }}">{{ end }}
 	<meta name="text-scale" content="scale">
-	<meta name="color-scheme" content="light">
+	<meta name="color-scheme" content="light dark">
 	<meta name="theme-color" content="#fffefb">
 	<script>
 	// 首屏前定主题，避免闪白
 	(function () {
 		var root = document.documentElement;
-		root.classList.remove("no-js");
-		var theme;
-		try { theme = localStorage.getItem("theme"); } catch (e) {}
-		if (theme !== "light" && theme !== "dark") {
-			theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-		}
-		root.dataset.theme = theme;
-		document.querySelector('meta[name="color-scheme"]').content = theme;
-		document.querySelector('meta[name="theme-color"]').content =
-			theme === "dark" ? "#171513" : "#fffefb";
+		var stored = null;
+		try { stored = localStorage.getItem("theme"); } catch (e) {}
+		if (stored !== "light" && stored !== "dark") stored = null;
+		var meta = document.querySelector('meta[name="color-scheme"]');
+		if (meta) meta.content = stored || "light dark";
+		var dark = stored ? stored === "dark" : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+		root.dataset.theme = dark ? "dark" : "light";
+		var tc = document.querySelector('meta[name="theme-color"]');
+		if (tc) tc.content = dark ? "#171513" : "#fffefb";
 	})();
 	</script>
 	<link rel="icon" href="{{ "img/acer/maple-red.svg" | relURL }}" type="image/svg+xml" />

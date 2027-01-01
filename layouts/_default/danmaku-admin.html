@@ -41,7 +41,8 @@
   .sub { margin: 0 0 1.5em; color: var(--muted); font-size: 0.86rem; }
   .sub a { color: var(--accent); }
 
-  .bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1.2rem; }
+	.bar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-bottom: 1.2rem; }
+	.bar search { display: flex; flex: 1 1 12em; min-width: 0; }
   button {
     font: inherit;
     padding: 0.45em 1em;
@@ -131,7 +132,9 @@
   <div class="bar" id="actions" hidden>
     <button type="button" id="reload">刷新</button>
     <button type="button" id="forget" class="danger">清除令牌</button>
-    <input type="search" id="filter" placeholder="按内容或 IP 哈希过滤" aria-label="过滤留言" />
+		<search>
+			<input type="search" id="filter" placeholder="按内容或 IP 哈希过滤" aria-label="过滤留言" />
+		</search>
   </div>
 
   <p class="status" id="status" role="status" aria-live="polite"></p>
@@ -278,14 +281,24 @@
     confirmEl.showModal();
   }
 
-  confirmEl.addEventListener("close", function () {
-    var id = pendingId;
-    var value = confirmEl.returnValue;
-    // Esc 或其他关闭方式不带值；浏览器不保证清掉上一次的，手动重置
-    confirmEl.returnValue = "";
-    pendingId = null;
-    if (value === "delete" && id) remove(id);
-  });
+	confirmEl.addEventListener("close", function () {
+		var id = pendingId;
+		var value = confirmEl.returnValue;
+		// Esc 或其他关闭方式不带值；浏览器不保证清掉上一次的，手动重置
+		confirmEl.returnValue = "";
+		pendingId = null;
+		if (value === "delete" && id) remove(id);
+	});
+	// Safari 不支持 closedby 时，点遮罩关闭
+	if (typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)) {
+		confirmEl.addEventListener("click", function (event) {
+			if (event.target !== confirmEl) return;
+			var rect = confirmEl.getBoundingClientRect();
+			var inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+				rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+			if (!inside) confirmEl.close();
+		});
+	}
 
   function load() {
     var token = getToken();
