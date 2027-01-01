@@ -1,36 +1,55 @@
 {{ define "main" }}
 	{{ $pages := .Pages }}
 	{{ if .IsHome }}{{ $pages = where .Site.RegularPages "Section" "posts" }}{{ end }}
-	{{- range (.Paginate $pages).Pages }}
-				<section class="list-item">
-					<div class="post-container">
-						<div class="post-content">
-							<h2 class="title"><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-							<div class="meta">
-								{{ .Date.Format "2006年1月2日" }}{{ if .Params.categories }}  ⋮
-								{{- range .Params.categories }}<a href="{{ "/categories/" | relURL }}{{ . | urlize }}/">{{ . }}</a>{{ end }}{{ end }}
-							</div>
-							{{- if .Params.summary }}
-							<div class="summary">{{ .Params.summary | markdownify }}</div>
-							{{- else }}
-							{{- /* 没有手写 summary 时取正文前两段纯文本。
-							       原站直接把 .Summary 整段 HTML 塞进来，首页会冒出整块 polaroid / note，
-							       图被容器裁掉一半，摘要也不像摘要。 */}}
-							{{- $plain := .Summary
-								| replaceRE `<div class="(note|polaroid)[\s\S]*?</div>\s*` ""
-								| replaceRE `<h[1-6][^>]*>[\s\S]*?</h[1-6]>` ""
-								| plainify | htmlUnescape -}}
-							{{- $paras := slice -}}
-							{{- range split $plain "\n" -}}
-								{{- $t := . | strings.TrimSpace -}}
-								{{- if $t }}{{ $paras = $paras | append (truncate 150 $t) }}{{ end -}}
-							{{- end -}}
-							<div class="summary">{{ range first 2 $paras }}<p>{{ . }}</p>{{ end }}</div>
-							{{- end }}
-							<a href="{{ .RelPermalink }}" class="readmore">Read More{{ partial "icon.html" (dict "name" "arrow-right") }}</a>
-						</div>
-					</div>
-				</section>
+	{{- if .IsHome }}
+	{{- $home := .Site.Data.home | default (dict) }}
+	<div class="home-hero">
+		<p class="hero-copy"><strong>{{ $home.heroTitle | default "Autumn Notes" }}</strong>{{ $home.heroCopy | default "枫叶、落叶与小白菊，夹在每一页随记里。" }}</p>
+		<div class="hero-art" aria-hidden="true">
+			<img class="hero-maple" src="{{ "img/acer/maple-amber.svg" | relURL }}" alt="" width="44" height="42">
+			<img class="hero-daisy" src="{{ "img/acer/daisy-sprig.svg" | relURL }}" alt="" width="88" height="111">
+			<img class="hero-leaves" src="{{ "img/acer/autumn-leaves.svg" | relURL }}" alt="" width="58" height="59">
+		</div>
+	</div>
+	{{- else }}
+	<div class="page-head">
+		<h1 class="page-title">{{ .Title }}</h1>
+	</div>
 	{{- end }}
+	<div class="post-list">
+	{{- $marks := slice "mark-maple" "mark-daisy" "mark-autumn" -}}
+	{{- range $i, $p := (.Paginate $pages).Pages }}
+		{{- $item := $p -}}
+		<section class="post-item">
+			<div class="post-mark" aria-hidden="true"><span class="mask {{ index $marks (mod $i 3) }}"></span></div>
+			<div class="post-item-body">
+				<h2 class="post-item-title"><a href="{{ $item.RelPermalink }}">{{ $item.Title }}</a></h2>
+				<div class="post-meta">
+					<time datetime="{{ $item.Date.Format "2006-01-02" }}">{{ $item.Date.Format "2006年1月2日" }}</time>
+					{{- if $item.Params.categories }}
+					<span class="meta-sep">·</span>
+					{{- range $item.Params.categories }}<a href="{{ "/categories/" | relURL }}{{ . | urlize }}/">{{ . }}</a>{{ end }}
+					{{- end }}
+				</div>
+				{{- if $item.Params.summary }}
+				<div class="post-summary">{{ $item.Params.summary | markdownify }}</div>
+				{{- else }}
+				{{- /* 没有手写 summary 时取正文前两段纯文本，去掉 polaroid/note 整块 */}}
+				{{- $plain := $item.Summary
+					| replaceRE `<div class="(note|polaroid)[\s\S]*?</div>\s*` ""
+					| replaceRE `<h[1-6][^>]*>[\s\S]*?</h[1-6]>` ""
+					| plainify | htmlUnescape -}}
+				{{- $paras := slice -}}
+				{{- range split $plain "\n" -}}
+					{{- $t := . | strings.TrimSpace -}}
+					{{- if $t }}{{ $paras = $paras | append (truncate 150 $t) }}{{ end -}}
+				{{- end -}}
+				<div class="post-summary">{{ range first 2 $paras }}<p>{{ . }}</p>{{ end }}</div>
+				{{- end }}
+				<a href="{{ $item.RelPermalink }}" class="readmore">Read More{{ partial "icon.html" (dict "name" "arrow-right") }}</a>
+			</div>
+		</section>
+	{{- end }}
+	</div>
 	{{ partial "pagination.html" . }}
 {{ end }}

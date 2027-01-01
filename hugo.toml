@@ -1,8 +1,8 @@
 locale = "zh-CN"
 enableRobotsTXT = true
-# 站点配置 · 视觉照抄 juroku.net，内容为自己的
+# 站点配置 · Acer 主题（xmin 骨架 + archie 视觉）
 baseURL = "https://oio.xyz.ci/"
-title = "Pill"
+title = "PanJJ"
 
 # 一天可发多篇，slug 精确到分钟
 # 分页：Hugo 0.128 起 paginate / paginatePath 两个顶层键已废弃且被静默忽略，
@@ -12,7 +12,7 @@ title = "Pill"
   path = "page"
 
 [params]
-  author = "Pill"
+  author = "PanJJ"
   description = "个人随记"
 
   # ===== 页脚 =====
@@ -31,7 +31,7 @@ title = "Pill"
 
   # ===== 浏览器标签标题 =====
   # 首页标题
-  titleHome = "二〇二六 | 个人博客"
+  titleHome = "二〇二七 | 个人博客"
   # 内页标题（文章、列表、分类等）
   titleInner = "个人博客 | 随记"
   # 原站 nav 四项，顺序不变
@@ -47,7 +47,8 @@ title = "Pill"
       # 允许 <div class="note"> <div class="polaroid"> 这类自定义 HTML
       unsafe = true
   [markup.highlight]
-    noClasses = false
+    # 代码高亮用内联样式，主题不维护一整套 chroma 配色
+    noClasses = true
   [markup.tableOfContents]
     # 文章目录只取二、三级标题，标题层级也正好对得上
     startLevel = 2

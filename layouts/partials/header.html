@@ -5,31 +5,27 @@
 	(dict "key" "about" "label" $nav.about "href" ("about/" | relURL) "match" (eq .RelPermalink ("about/" | relURL)))
 	(dict "key" "links" "label" $nav.links "href" ("links/" | relURL) "match" (eq .RelPermalink ("links/" | relURL)))
 -}}
-<header>
-	<div class="main">
-		{{- /* 首页把站名作为唯一的 h1（列表条目已降为 h2），其他页面用 div 以免多出 h1 */}}
+<header class="site-head">
+	<div class="brand">
+		{{- /* 首页把站名作为唯一的 h1，其他页面用 a 以免多出 h1 */}}
 		{{- if .IsHome }}
-		<h1 class="site-title t-stagger"><a href="{{ .Site.Home.RelPermalink }}"><span class="t-stagger-line t-stagger-line--1">{{ .Site.Title }}</span></a></h1>
+		<h1 class="brand-name"><a href="{{ .Site.Home.RelPermalink }}"><img class="brand-leaf" src="{{ "img/acer/maple-red.svg" | relURL }}" alt="" width="28" height="28"><span>{{ .Site.Title }}</span></a></h1>
 		{{- else }}
-		<a href="{{ .Site.Home.RelPermalink }}">{{ .Site.Title }}</a>
+		<a class="brand-link" href="{{ .Site.Home.RelPermalink }}"><img class="brand-leaf" src="{{ "img/acer/maple-red.svg" | relURL }}" alt="" width="28" height="28"><span>{{ .Site.Title }}</span></a>
+		{{- end }}
+		{{- if .IsHome }}
+		<p class="brand-tag">{{ .Site.Params.description }}</p>
 		{{- end }}
 	</div>
-	<nav aria-label="主导航">
+	<nav class="site-nav" aria-label="主导航">
 		{{- range $links }}
 		<a href="{{ .href }}"{{ if .match }} aria-current="page"{{ end }}>{{ .label }}</a>
 		{{- end }}
-		<span class="t-tt-group nav-theme">
-			<button class="theme-toggle t-tt-trigger" type="button" data-theme-toggle
-				data-tooltip="切换深浅色" aria-describedby="tt-theme" aria-pressed="false">
-				<span class="t-icon-swap" data-state="a" aria-hidden="true">
-					<span class="t-icon" data-icon="a">{{ partial "icon.html" (dict "name" "moon") }}</span>
-					<span class="t-icon" data-icon="b">{{ partial "icon.html" (dict "name" "sun") }}</span>
-				</span>
-				<span class="sr-only">切换深浅色</span>
-			</button>
-			<span class="t-tt" id="tt-theme" role="tooltip" aria-hidden="true" data-show="false">
-				<span class="t-tt-text"></span>
+		<button class="theme-toggle" type="button" data-theme-toggle aria-label="切换深浅色" title="切换深浅色" aria-pressed="false">
+			<span class="icon-swap" data-state="a" aria-hidden="true">
+				<span class="icon icon-a">{{ partial "icon.html" (dict "name" "moon") }}</span>
+				<span class="icon icon-b">{{ partial "icon.html" (dict "name" "sun") }}</span>
 			</span>
-		</span>
+		</button>
 	</nav>
 </header>

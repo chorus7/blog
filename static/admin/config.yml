@@ -155,3 +155,19 @@ collections:
             label: 正文
             widget: markdown
             hint: 一行一个链接，写成 - [名字](地址)
+
+  # ---------- 首页文案 ----------
+  - name: home
+    label: 首页文案
+    files:
+      - name: home
+        label: 首页
+        file: data/home.yaml
+        fields:
+          - name: heroTitle
+            label: 小标题
+            widget: string
+          - name: heroCopy
+            label: 一句话
+            widget: string
+            hint: 显示在首页大标题右侧；在后台保存后自动提交并部署
