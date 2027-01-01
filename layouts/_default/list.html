@@ -2,7 +2,7 @@
 	{{ $pages := .Pages }}
 	{{ if .IsHome }}{{ $pages = where .Site.RegularPages "Section" "posts" }}{{ end }}
 	{{- if .IsHome }}
-	{{- $home := .Site.Data.home | default (dict) }}
+	{{- $home := hugo.Data.home | default (dict) }}
 	<div class="home-hero">
 		<p class="hero-copy"><strong>{{ $home.heroTitle | default "Autumn Notes" }}</strong>{{ $home.heroCopy | default "枫叶、落叶与小白菊，夹在每一页随记里。" }}</p>
 		<div class="hero-art" aria-hidden="true">
